@@ -17,12 +17,41 @@ app.use(express.static('public'));
 app.get("/", function (req, res) {
   res.sendFile(__dirname + '/views/index.html');
 });
-
+app.get("/api", function (req, res) {
+  let date = new Date();
+  res.json({
+    unix: date.getTime(),
+    utc: date.toUTCString()
+  });
+});
 
 // your first API endpoint... 
-app.get("/api/hello", function (req, res) {
-  res.json({greeting: 'hello API'});
-});
+app.get("/api/:date", function (req, res) {
+  let date;
+
+
+  if (!req.params.date) {
+    date = new Date();
+  }
+
+  else if (!isNaN(req.params.date)) {
+    date = new Date(parseInt(req.params.date));
+  }
+ 
+  else {
+    date = new Date(req.params.date);
+  }
+
+  // Invalid date
+  if (date.toString() === "Invalid Date") {
+    return res.json({ error: "Invalid Date" });
+  }
+
+  res.json({
+    unix: date.getTime(),
+    utc: date.toUTCString()})
+;});
+
 
 
 
